@@ -108,3 +108,21 @@ def test_understood_but_nothing_found(text, station):
     # запрос понят -> сообщение пустое, фронт покажет стандартное «Похожих находок пока нет»
     message, found = matcher.search(text, date(2026, 12, 8), station)
     assert message == "" and found == []
+
+#тестим исправления
+#сортировка идёт по точной оценке: 45 (0.6046) выше 22 (0.6002), хотя обе округляются до 0.60
+def test_order_uses_unrounded_score():
+    ids = [m["id"] for m in best("ключи", "2026-12-05", "Парк культуры")]
+    assert ids.index("45") < ids.index("22")
+
+
+#тип не распознан, но цвет есть: чужие категории не показываем, просим уточнить тип
+def test_unknown_type_is_not_guessed_by_color():
+    message, found = matcher.search("черный чемодан", date(2026, 12, 8), "Сокольники")
+    assert message and not found
+
+
+#description_score не падает, если в запросе нет ни одного атрибута
+def test_description_score_without_attributes():
+    score, _ = matcher.description_score(matcher.parse_request("абракадабра"), by_id("1"))
+    assert score >= 0

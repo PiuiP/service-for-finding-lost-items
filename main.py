@@ -1,5 +1,6 @@
-"""Web demo. Run: uvicorn main:app --reload"""
+"""Run: uvicorn main:app --reload"""
 from datetime import date
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -18,7 +19,7 @@ class SearchRequest(BaseModel):
 
 @app.get("/")
 def index():
-    return FileResponse("static/index.html")
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
 
 
 @app.get("/api/stations")

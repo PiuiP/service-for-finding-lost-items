@@ -121,7 +121,7 @@ def description_score(req, item):
         parts.append(0.2 * ok); weights.append(0.2)
         if ok:
             reasons.append(f"бренд совпал: {item['brand']}")
-    attributes = sum(parts) / sum(weights)
+    attributes = sum(parts) / sum(weights) if weights else 0.0
     overlap = len(req["words"] & item["words"]) / max(len(req["words"]), 1)  # доля слов пользователя, найденных в описании
     return 0.7 * attributes + 0.3 * overlap, reasons
 
@@ -153,18 +153,18 @@ def date_score(lost, found):
 # Возвращает (сообщение, топ-3 совпадения). Сообщение непустое, если запрос не удалось понять.
 def search(text, lost_date, station):
     req = parse_request(text)
-    if not (req["type"] or req["brand"] or req["colors"]):
-        return "Не удалось понять, что за вещь. Укажите тип (например: рюкзак, телефон), цвет или бренд.", []
+    if not req["type"]:  # без типа вещи нельзя отсеять чужие категории
+        return "Не удалось понять, что за вещь. Укажите, что это (например: рюкзак, телефон, зонт), и по возможности цвет и бренд.", []
     found = []
     for item in ITEMS:
-        if req["type"] and req["type"] != item["category"]:
+        if req["type"] != item["category"]:
             continue  # другой тип вещи никогда не считается совпадением
         d, reasons = description_score(req, item)
         p, place_reason = place_score(station, item)
         t, date_reason = date_score(lost_date, date.fromisoformat(item["found_date"]))
         score = 0.6 * d + 0.25 * p + 0.15 * t
         if score >= MIN_SCORE:
-            found.append({**item, "score": round(score, 2), "parts": {"description": round(d, 2), "place": round(p, 2), "date": t},
+            found.append({**item, "score": score, "parts": {"description": round(d, 2), "place": round(p, 2), "date": t},
                           "reasons": reasons + [place_reason, date_reason]})
-    found.sort(key=lambda m: m["score"], reverse=True)
-    return "", [{k: v for k, v in m.items() if k != "words"} for m in found[:3]]
+    found.sort(key=lambda m: m["score"], reverse=True)  # сортируем по точной оценке, округляем только при выдаче
+    return "", [{**{k: v for k, v in m.items() if k != "words"}, "score": round(m["score"], 2)} for m in found[:3]]
