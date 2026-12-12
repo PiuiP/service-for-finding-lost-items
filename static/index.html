@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демостенд</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e3e1db;--acc:#c8102e;--ok:#187a41;--mid:#c98a00;--low:#6f6f74}
+@media (prefers-color-scheme:dark){:root{--bg:#161617;--card:#212123;--ink:#f1f1f2;--mute:#9b9ba1;--line:#34343a;--acc:#ff4d63}button{color:#161617}}
+*{box-sizing:border-box}
+html{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+::-webkit-scrollbar{width:10px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:var(--mute)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;margin:14px 0 6px}
+textarea,input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{margin-top:16px;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}
+#go:hover:not(:disabled){filter:brightness(.92)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.quick{font-weight:400;font-size:13px;color:var(--mute);white-space:nowrap}
+.quick button{background:none;color:var(--mute);margin:0 0 0 6px;padding:0;font:inherit;text-decoration:underline;border-radius:4px}
+.quick button:hover{color:var(--acc)}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{background:none;color:var(--ink);border:1px solid var(--line);margin:0;padding:6px 14px;border-radius:99px;font-weight:500}
+.tab:hover{border-color:var(--mute)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hit h3{margin:0 0 4px;font-size:16px}
+.meta{color:var(--mute);font-size:14px}
+.desc{margin:8px 0 0}
+.badge{float:right;margin-left:8px;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;color:#fff}
+.b-hi{background:var(--ok)}.b-mid{background:var(--mid);color:#1d1d1f}.b-lo{background:var(--low)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin-top:10px;font-size:13px;color:var(--mute);align-items:center}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.why{margin:10px 0 0;font-size:14px;color:var(--mute)}
+.err{border-color:var(--acc)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>Поиск потерянных вещей в метро</h1>
+  <p class="sub">Демостенд. Данные синтетические.</p>
+
+  <div class="tabs">
+    <button type="button" class="tab on" data-t="search">Поиск</button>
+    <button type="button" class="tab" data-t="db">База найденных вещей</button>
+  </div>
+
+  <section id="search">
+    <div class="card">
+      <b>Здравствуйте! Я помогу найти вещь, которую вы забыли в метро.</b>
+      <ol>
+        <li>Опишите вещь: что это, цвет, бренд, что внутри.</li>
+        <li>Укажите дату потери и станцию.</li>
+        <li>Я покажу самые подходящие находки и объясню, почему они подошли.</li>
+      </ol>
+    </div>
+    <form id="f" class="card">
+      <label for="d">Что вы потеряли?</label>
+      <textarea id="d" required minlength="3" maxlength="500" placeholder="Например: чёрный рюкзак с жёлтой нашивкой, внутри спортивная форма"></textarea>
+      <div class="row">
+        <div>
+          <label for="dt">Дата потери <span class="quick"><button type="button" data-d="0">сегодня</button> · <button type="button" data-d="1">вчера</button></span></label>
+          <input id="dt" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="ДД.ММ.ГГГГ" pattern="\d{2}\.\d{2}\.\d{4}" title="Формат: ДД.ММ.ГГГГ" required>
+        </div>
+        <div>
+          <label for="st">Станция</label>
+          <input id="st" list="stl" required placeholder="Начните вводить…" autocomplete="off"><datalist id="stl"></datalist>
+        </div>
+      </div>
+      <button id="go">Найти</button>
+    </form>
+    <div id="out"></div>
+  </section>
+
+  <section id="db" class="hidden"><div class="card scroll"><table id="tbl"></table></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`;
+const ru=s=>s.split('-').reverse().join('.');
+
+// Дата: одно поле, точки подставляются сами, ничего не нужно переключать
+const dt=$('#dt');
+dt.value=fmt(new Date());
+dt.addEventListener('input',e=>{
+  const v=dt.value.replace(/\D/g,'').slice(0,8);
+  const back=e.inputType==='deleteContentBackward';
+  dt.value=v.slice(0,2)+(v.length>2||(v.length===2&&!back)?'.':'')
+          +v.slice(2,4)+(v.length>4||(v.length===4&&!back)?'.':'')+v.slice(4);
+});
+document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{
+  const d=new Date(); d.setDate(d.getDate()-Number(b.dataset.d)); dt.value=fmt(d);
+});
+function isoDate(s){
+  const m=s.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  if(!m)throw new Error('Введите дату полностью в формате ДД.ММ.ГГГГ');
+  const d=+m[1],mo=+m[2],y=+m[3],t=new Date(y,mo-1,d);
+  if(t.getDate()!==d||t.getMonth()!==mo-1||t.getFullYear()!==y)throw new Error('Такой даты не существует');
+  if(t>new Date())throw new Error('Дата не может быть в будущем');
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+
+fetch('/api/stations').then(r=>r.json()).then(l=>{
+  $('#stl').innerHTML=l.map(s=>`<option value="${esc(s)}">`).join('');
+}).catch(()=>{$('#st').placeholder='Список станций недоступен'});
+
+fetch('/api/items').then(r=>r.json()).then(rows=>{
+  const h=['id','found_date','station','line','place','category','colors','brand','description'];
+  const names=['№','Дата','Станция','Линия','Место','Тип','Цвета','Бренд','Описание'];
+  $('#tbl').innerHTML='<tr>'+names.map(n=>`<th>${n}</th>`).join('')+'</tr>'+
+    rows.map(r=>'<tr>'+h.map(k=>`<td>${esc(k==='found_date'?ru(r[k]):Array.isArray(r[k])?r[k].join(', '):r[k])}</td>`).join('')+'</tr>').join('');
+}).catch(()=>{$('#tbl').innerHTML='<tr><td>Не удалось загрузить базу. Проверьте, что сервер запущен.</td></tr>'});
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  ['search','db'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==b.dataset.t));
+});
+
+const bar=(name,v)=>`<span>${name}</span><div class="bar"><i style="width:${Math.round(v*100)}%"></i></div>`;
+$('#f').onsubmit=async e=>{
+  e.preventDefault();
+  $('#go').disabled=true; $('#out').innerHTML='';
+  try{
+    const body=JSON.stringify({description:$('#d').value,lost_date:isoDate(dt.value),station:$('#st').value});
+    const r=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body});
+    if(!r.ok){
+      const j=await r.json().catch(()=>({}));
+      throw new Error(typeof j.detail==='string'?j.detail:'Проверьте данные: описание от 3 символов, станция из списка');
+    }
+    const {message,matches}=await r.json();
+    $('#out').innerHTML=matches.length?matches.map(m=>{
+      const [cls,lvl]=m.score>=0.7?['hi','высокая']:m.score>=0.55?['mid','средняя']:['lo','низкая'];
+      return `<div class="card hit">
+        <span class="badge b-${cls}">${Math.round(m.score*100)}% · ${lvl}</span>
+        <h3>${esc(m.category)}${m.brand?' · '+esc(m.brand):''}</h3>
+        <div class="meta">${esc(m.station)} · ${esc(m.place)} · найдено ${esc(ru(m.found_date))}</div>
+        <p class="desc">${esc(m.description)}</p>
+        <div class="bars">${bar('описание',m.parts.description)}${bar('место',m.parts.place)}${bar('дата',m.parts.date)}</div>
+        <p class="why">Почему подошло: ${esc(m.reasons.join('; '))}</p>
+      </div>`;
+    }).join('')+'<p class="meta">Чтобы забрать вещь, обратитесь в бюро находок с документом, удостоверяющим личность.</p>'
+    :`<div class="card">${esc(message||'Похожих находок пока нет. Попробуйте переформулировать описание или проверьте дату и станцию.')}</div>`;
+  }catch(err){$('#out').innerHTML=`<div class="card err">${esc(err.message)}</div>`}
+  finally{$('#go').disabled=false}
+};
+</script>
+</body>
+</html>
