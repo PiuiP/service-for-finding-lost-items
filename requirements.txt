@@ -1,5 +1,5 @@
-fastapi
-uvicorn
-pymorphy3
-stop-words
-pytest
+fastapi==0.168.0
+pymorphy3==2.0.6
+pytest==9.2.0
+stop-words==2025.11.4
+uvicorn==0.56.0
